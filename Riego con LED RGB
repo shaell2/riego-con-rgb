@@ -1,0 +1,71 @@
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+const int RED = 6;
+const int GREEN = 5;
+const int BLUE = 3;
+
+const int bombaPin = 2;  // Bomba de agua a 5v
+
+void setup() {
+
+  lcd.init();
+  lcd.print("Humedad: ");
+  lcd.setCursor(0, 9);
+
+  pinMode(bombaPin, OUTPUT);
+
+  pinMode(RED, OUTPUT);
+  pinMode(BLUE, OUTPUT);
+  pinMode(GREEN, OUTPUT);
+}
+
+void loop() {
+
+  int humedad = analogRead(A0);             //Leemos la humedad de la planta
+  humedad = map(humedad, 0, 1023, 100, 0);  //Lo ponemos en %
+
+  if (humedad < 30)  //Si la tierra está seca
+  {
+    lcd.print(humedad);
+
+    digitalWrite(RED, HIGH);  //Luz roja
+    digitalWrite(GREEN, LOW);
+    digitalWrite(BLUE, LOW);
+    
+    digitalWrite(bombaPin, LOW);  // Bomba encendida    
+    delay(500);              //Regamos durante medio segundo
+    
+    digitalWrite(RED, LOW);  //y apagamos el LED RGB
+    digitalWrite(GREEN, LOW);
+    digitalWrite(BLUE, LOW);
+
+  } else if (humedad > 30 && humedad < 50) {
+    digitalWrite(bombaPin, HIGH);  //Bomba apagada
+    lcd.print(humedad);
+
+    digitalWrite(RED, LOW);
+    digitalWrite(GREEN, LOW);
+    digitalWrite(BLUE, HIGH);  //Luz azul
+    delay(2000);
+    
+    digitalWrite(RED, LOW);  //y apagamos el LED RGB
+    digitalWrite(GREEN, LOW);
+    digitalWrite(BLUE, LOW);
+  } else {
+    digitalWrite(bombaPin, HIGH);  //Bomba apagada
+    lcd.print(humedad);
+
+    digitalWrite(RED, LOW);
+    digitalWrite(GREEN, HIGH);  //Luz verde
+    digitalWrite(BLUE, LOW);
+    delay(2000);
+    
+    digitalWrite(RED, LOW);   //y apagamos el LED RGB
+    digitalWrite(GREEN, LOW);
+    digitalWrite(BLUE, LOW);    
+  }
+  delay(20000);                 //Cada 20s
+}
